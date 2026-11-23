@@ -1,0 +1,62 @@
+# :kraigkit — Android KraigKit
+
+App-agnostic Android library shared by Kraig's apps. Boing is the first host; RideSpeed and
+Lost in Spacey Android ports will reuse it. Package / namespace: **`com.ktw.kraigkit`**.
+
+## The app-agnostic rule
+
+- No host-app constants here: no product ids, no gameplay tuning or palette, no app display
+  name or launcher strings, no campaign tokens, no What's New notes, no Firebase project ids.
+- No imports from, or code in, any host app package (for Boing: `com.ktw.boing`).
+- Every host-specific value comes in through `KraigKitConfig` (or a per-area config/interface
+  parameter). Defaults are always *empty* or *off* (`null`), never one app's values.
+- `AppAgnosticSourceTest` scans `src/main` for host-app references; `KraigKitConfigTest`
+  proves a config built from caller-supplied dummy ids works and that the minimal config
+  carries no product ids.
+
+## Areas (iOS KraigKit 0.3.1 counterparts)
+
+| Package | iOS module | Role on Android |
+|---|---|---|
+| `logging` | KraigLogging | Categorized breadcrumbs; debug lines dropped in release |
+| `crashlytics` | KraigCrashlytics | Opt-in/out collection, no user id, non-fatals gated by the toggle |
+| `firebase` | KraigFirebase (`FirebaseBootstrap`) | Shared Firebase bootstrap |
+| `appcheck` | KraigAppCheck | Fresh limited-use token per sensitive call; Play Integrity in release, debug provider in debug |
+| `feedback` | KraigFeedback | Form rules, rate limit, context, no mail fallback |
+| `store` | KraigStoreKit | Play Billing: products, purchase, entitlements, restore, pending |
+| `share` | KraigShare | Share plumbing; the host designs its own cards and copy |
+| `rating` | KraigRating | Play In-App Review gating; thresholds supplied by the host |
+| `whatsnew` | KraigWhatsNew | Show once per `major.minor` version that has notes |
+| `moreapps` | KraigMoreApps | Catalog row/sheet; host hides itself; `ct` passed in |
+
+As of [A02] these are config types and interfaces only; later issues implement them here
+(the app-specific wiring stays in the host app module).
+
+## Wiring it into a host app
+
+```kotlin
+// settings.gradle.kts:      include(":kraigkit")
+// app/build.gradle.kts:     implementation(project(":kraigkit"))
+
+val kitConfig = KraigKitConfig(
+    host = HostApp(
+        applicationId = BuildConfig.APPLICATION_ID,
+        displayName = getString(R.string.app_name),
+        versionName = BuildConfig.VERSION_NAME,
+        versionCode = BuildConfig.VERSION_CODE.toLong(),
+        isDebugBuild = BuildConfig.DEBUG,
+    ),
+    store = StoreConfig(nonConsumableProductIds = setOf(/* host ids */)),
+    moreApps = MoreAppsConfig(catalog = /* shared catalog */, campaignToken = /* host ct */),
+    // ...other areas as the host needs them
+)
+```
+
+The host keeps its own constants (product ids, copy, notes, thresholds) in its own module and
+passes them in.
+
+## Future: standalone repo
+
+This module will be **extracted to its own standalone Android KraigKit repo** ([A32]) before
+the RideSpeed / Lost in Spacey Android ports. Keep it free of host references so the move is a
+straight copy. Do not create that repo or publish the library from here.
