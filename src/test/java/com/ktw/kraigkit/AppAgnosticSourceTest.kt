@@ -31,4 +31,16 @@ class AppAgnosticSourceTest {
             .toList()
         assertTrue("Host-app references in :kraigkit: $offenders", offenders.isEmpty())
     }
+
+    @Test
+    fun kitTestsUseDummyProductIdsNeverTheHostsTips() {
+        // [A24]: the kit's consumable tests use dummy ids; the host's real ids live in :app.
+        val test = File("src/test")
+        val offenders = test.walkTopDown()
+            .filter { it.isFile && it.name != "AppAgnosticSourceTest.kt" }
+            .filter { it.readText().contains("com.ktw.boing.") }
+            .map { it.path }
+            .toList()
+        assertTrue("Host product ids in :kraigkit tests: $offenders", offenders.isEmpty())
+    }
 }
