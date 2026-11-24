@@ -33,6 +33,8 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.foundation:foundation")
+    // [A25] FileProvider for share cards; IntentCompat.
+    implementation("androidx.core:core-ktx:1.15.0")
 
     // [A23] Play Billing (KraigStoreKit stand-in); only PlayBillingGateway touches it. Play requires
     // Billing Library 8+ for new apps and updates from 31 Aug 2026.

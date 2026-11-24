@@ -9,7 +9,8 @@ import com.ktw.kraigkit.logging.LoggingConfig
 import com.ktw.kraigkit.moreapps.MoreAppsConfig
 import com.ktw.kraigkit.moreapps.MoreAppsEntry
 import com.ktw.kraigkit.rating.RatingConfig
-import com.ktw.kraigkit.share.ShareConfig
+import com.ktw.kraigkit.share.ShareLinkConfig
+import com.ktw.kraigkit.share.StoreFallback
 import com.ktw.kraigkit.store.StoreConfig
 import com.ktw.kraigkit.whatsnew.WhatsNewConfig
 import com.ktw.kraigkit.whatsnew.WhatsNewItem
@@ -69,7 +70,7 @@ class KraigKitConfigTest {
                 nonConsumableProductIds = setOf("dummy.skin.one"),
                 consumableProductIds = setOf("dummy.tip.small"),
             ),
-            share = ShareConfig(linkHost = "example.com", campaignToken = "dummy-share"),
+            share = ShareLinkConfig(universalLinkHost = "example.com", storeFallback = StoreFallback.playStore("dummy.app")),
             rating = RatingConfig(
                 minimumSessions = 1,
                 minimumCompletedActions = 2,

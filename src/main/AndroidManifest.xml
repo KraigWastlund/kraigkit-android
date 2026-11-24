@@ -1,2 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- [A25] share cards (cache/kraigkit_share/) handed to the share sheet's targets, read-only. -->
+        <provider
+            android:name=".share.KraigShareFileProvider"
+            android:authorities="${applicationId}.kraigkit.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/kraigkit_share_paths" />
+        </provider>
+        <!-- [A25] the share sheet reports the chosen target (logging only) and runs Save Image. -->
+        <receiver
+            android:name=".share.ShareChosenReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".share.ShareSaveImageReceiver"
+            android:exported="false" />
+    </application>
+
+</manifest>

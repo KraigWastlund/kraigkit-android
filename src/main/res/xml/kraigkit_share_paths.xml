@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [A25] Share cards the host draws are written here and shared through KraigShareFileProvider. -->
+<paths>
+    <cache-path name="kraigkit_share" path="kraigkit_share/" />
+</paths>
