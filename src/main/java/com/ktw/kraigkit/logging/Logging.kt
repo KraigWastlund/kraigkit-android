@@ -74,3 +74,8 @@ class RecentLog(
 
     override fun recentEntries(): List<LogEntry> = synchronized(buffer) { buffer.toList() }
 }
+
+/** [RecentLog] takes one sink; this fans a line out to several (e.g. logcat + Crashlytics breadcrumbs). */
+object LogSinks {
+    fun all(vararg sinks: (LogEntry) -> Unit): (LogEntry) -> Unit = { entry -> sinks.forEach { it(entry) } }
+}
