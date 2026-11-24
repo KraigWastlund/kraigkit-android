@@ -10,7 +10,7 @@ import com.ktw.kraigkit.firebase.FirebaseConfig
 import com.ktw.kraigkit.logging.LoggingConfig
 import com.ktw.kraigkit.moreapps.MoreAppsConfig
 import com.ktw.kraigkit.moreapps.MoreAppsEntry
-import com.ktw.kraigkit.rating.RatingConfig
+import com.ktw.kraigkit.rating.RatingPolicy
 import com.ktw.kraigkit.share.ShareLinkConfig
 import com.ktw.kraigkit.share.StoreFallback
 import com.ktw.kraigkit.store.StoreConfig
@@ -72,13 +72,14 @@ class KraigKitConfigTest {
                 consumableProductIds = setOf("dummy.tip.small"),
             ),
             share = ShareLinkConfig(universalLinkHost = "example.com", storeFallback = StoreFallback.playStore("dummy.app")),
-            rating = RatingConfig(
-                minimumSessions = 1,
-                minimumCompletedActions = 2,
-                delayAfterTriggerSeconds = 3.0,
-                quietPeriodAfterPurchaseOrErrorSeconds = 4.0,
-                minimumDaysBetweenPrompts = 5,
+            rating = RatingPolicy(
+                significantEventThreshold = 2,
+                minimumLaunches = 1,
+                cooldownSeconds = 5 * RatingPolicy.secondsPerDay,
                 oncePerVersion = false,
+                suppressOnFirstLaunch = false,
+                settleDelaySeconds = 3.0,
+                quietPeriodSeconds = 4.0,
             ),
             whatsNew = WhatsNewConfig(notesByVersion = mapOf("2.3" to listOf(WhatsNewItem(id = "dummy", title = "Dummy note")))),
             moreApps = MoreAppsConfig(
@@ -95,7 +96,7 @@ class KraigKitConfigTest {
         assertEquals("dummy-project", config.firebase?.projectId)
         assertFalse(config.crashlytics.collectionEnabledByDefault)
         assertEquals(AppCheckProvider.PLAY_INTEGRITY, config.appCheck.provider)
-        assertEquals(5, config.rating?.minimumDaysBetweenPrompts)
+        assertEquals(5 * RatingPolicy.secondsPerDay, config.rating?.cooldownSeconds ?: 0.0, 0.0)
         assertEquals(listOf("Dummy note"), config.whatsNew.notesFor("2.3.4").map { it.title })
         assertEquals("dummy-moreapps", config.moreApps?.campaignToken)
         // The host app hides itself from its own More Apps list.

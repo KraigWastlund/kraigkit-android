@@ -6,7 +6,7 @@ import com.ktw.kraigkit.feedback.FeedbackConfig
 import com.ktw.kraigkit.firebase.FirebaseConfig
 import com.ktw.kraigkit.logging.LoggingConfig
 import com.ktw.kraigkit.moreapps.MoreAppsConfig
-import com.ktw.kraigkit.rating.RatingConfig
+import com.ktw.kraigkit.rating.RatingPolicy
 import com.ktw.kraigkit.share.ShareLinkConfig
 import com.ktw.kraigkit.store.StoreConfig
 import com.ktw.kraigkit.whatsnew.WhatsNewConfig
@@ -27,8 +27,8 @@ data class KraigKitConfig(
     val store: StoreConfig = StoreConfig(),
     /** `null` = no share links. */
     val share: ShareLinkConfig? = null,
-    /** `null` = never ask for a review. */
-    val rating: RatingConfig? = null,
+    /** `null` = never ask for a review. Every threshold is the host's (no defaults). */
+    val rating: RatingPolicy? = null,
     val whatsNew: WhatsNewConfig = WhatsNewConfig(),
     /** `null` = no More Apps row. */
     val moreApps: MoreAppsConfig? = null,

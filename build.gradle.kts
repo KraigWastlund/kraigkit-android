@@ -47,6 +47,8 @@ dependencies {
     implementation("com.google.firebase:firebase-appcheck-playintegrity")
     // [A27] KraigCrashlytics: only LiveCrashlytics touches it (no user id, collection from the host).
     implementation("com.google.firebase:firebase-crashlytics")
+    // [A28] KraigRating: Play In-App Review (the requestReview stand-in); only PlayReviewGateway touches it.
+    implementation("com.google.android.play:review:2.0.2")
 
     testImplementation("junit:junit:4.13.2")
 }
