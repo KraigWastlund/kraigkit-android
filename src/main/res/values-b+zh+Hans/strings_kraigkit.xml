@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [A21] KraigKit's generic strings (iOS KraigKit 0.3.1 text; translations copied from iOS Localizable.xcstrings, 7e7a9ee).
+     App-agnostic: no host name. Hosts pass their own app name and copy. -->
+<resources>
+    <string name="kraigkit_whatsnew_title">新功能</string>
+    <string name="kraigkit_moreapps_title">更多 App</string>
+    <string name="kraigkit_moreapps_open">打开</string>
+    <string name="kraigkit_moreapps_view">查看</string>
+    <string name="kraigkit_moreapps_none">没有其他 App</string>
+    <string name="kraigkit_genre_games">游戏</string>
+    <string name="kraigkit_genre_entertainment">娱乐</string>
+    <string name="kraigkit_genre_health_fitness">健康健美</string>
+    <string name="kraigkit_genre_lifestyle">生活</string>
+    <string name="kraigkit_genre_music">音乐</string>
+    <string name="kraigkit_genre_navigation">导航</string>
+    <string name="kraigkit_genre_productivity">效率</string>
+    <string name="kraigkit_genre_sports">体育</string>
+    <string name="kraigkit_genre_travel">旅游</string>
+    <string name="kraigkit_genre_utilities">工具</string>
+    <string name="kraigkit_feedback_sent">谢谢！反馈已发送。</string>
+    <string name="kraigkit_feedback_error_code">错误代码：%1$s</string>
+</resources>

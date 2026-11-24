@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [A21] KraigKit's generic strings (iOS KraigKit 0.3.1 text; translations copied from iOS Localizable.xcstrings, 7e7a9ee).
+     App-agnostic: no host name. Hosts pass their own app name and copy. -->
+<resources>
+    <string name="kraigkit_whatsnew_title">Was ist neu</string>
+    <string name="kraigkit_moreapps_title">Weitere Apps</string>
+    <string name="kraigkit_moreapps_open">Öffnen</string>
+    <string name="kraigkit_moreapps_view">Ansehen</string>
+    <string name="kraigkit_moreapps_none">Keine weiteren Apps</string>
+    <string name="kraigkit_genre_games">Spiele</string>
+    <string name="kraigkit_genre_entertainment">Unterhaltung</string>
+    <string name="kraigkit_genre_health_fitness">Gesundheit &amp; Fitness</string>
+    <string name="kraigkit_genre_lifestyle">Lifestyle</string>
+    <string name="kraigkit_genre_music">Musik</string>
+    <string name="kraigkit_genre_navigation">Navigation</string>
+    <string name="kraigkit_genre_productivity">Produktivität</string>
+    <string name="kraigkit_genre_sports">Sport</string>
+    <string name="kraigkit_genre_travel">Reisen</string>
+    <string name="kraigkit_genre_utilities">Dienstprogramme</string>
+    <string name="kraigkit_feedback_sent">Danke! Feedback gesendet.</string>
+    <string name="kraigkit_feedback_error_code">Fehlercode: %1$s</string>
+</resources>

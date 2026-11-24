@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [A21] KraigKit's generic strings (iOS KraigKit 0.3.1 text; translations copied from iOS Localizable.xcstrings, 7e7a9ee).
+     App-agnostic: no host name. Hosts pass their own app name and copy. -->
+<resources>
+    <!-- Title of the What's New sheet shown once after an update -->
+    <string name="kraigkit_whatsnew_title">What\'s New</string>
+    <!-- Title of the More Apps list (the developer's other apps) -->
+    <string name="kraigkit_moreapps_title">More Apps</string>
+    <!-- Button on a More Apps row when that app is installed (opens it) -->
+    <string name="kraigkit_moreapps_open">Open</string>
+    <!-- Button on a More Apps row when that app isn't installed (shows it in the store) -->
+    <string name="kraigkit_moreapps_view">View</string>
+    <!-- Shown in the More Apps list if there were no other apps to list -->
+    <string name="kraigkit_moreapps_none">No other apps</string>
+    <!-- Store genre name in a More Apps row caption. Use the store's own category name in this language. -->
+    <string name="kraigkit_genre_games">Games</string>
+    <!-- Store genre name in a More Apps row caption. Use the store's own category name in this language. -->
+    <string name="kraigkit_genre_entertainment">Entertainment</string>
+    <!-- Store genre name in a More Apps row caption. Use the store's own category name in this language. -->
+    <string name="kraigkit_genre_health_fitness">Health &amp; Fitness</string>
+    <!-- Store genre name in a More Apps row caption. Use the store's own category name in this language. -->
+    <string name="kraigkit_genre_lifestyle">Lifestyle</string>
+    <!-- Store genre name in a More Apps row caption. Use the store's own category name in this language. -->
+    <string name="kraigkit_genre_music">Music</string>
+    <!-- Store genre name in a More Apps row caption. Use the store's own category name in this language. -->
+    <string name="kraigkit_genre_navigation">Navigation</string>
+    <!-- Store genre name in a More Apps row caption. Use the store's own category name in this language. -->
+    <string name="kraigkit_genre_productivity">Productivity</string>
+    <!-- Store genre name in a More Apps row caption. Use the store's own category name in this language. -->
+    <string name="kraigkit_genre_sports">Sports</string>
+    <!-- Store genre name in a More Apps row caption. Use the store's own category name in this language. -->
+    <string name="kraigkit_genre_travel">Travel</string>
+    <!-- Store genre name in a More Apps row caption. Use the store's own category name in this language. -->
+    <string name="kraigkit_genre_utilities">Utilities</string>
+    <!-- Send Feedback: brief confirmation shown with a checkmark after a successful send -->
+    <string name="kraigkit_feedback_sent">Thanks! Feedback sent.</string>
+    <!-- Send Feedback: small line under a failed send naming the technical cause (error domains and numeric codes); %1$s is not translated -->
+    <string name="kraigkit_feedback_error_code">Error code: %1$s</string>
+</resources>

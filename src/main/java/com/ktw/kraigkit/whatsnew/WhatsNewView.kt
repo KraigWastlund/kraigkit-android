@@ -18,6 +18,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.res.stringResource
+import com.ktw.kraigkit.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -60,15 +62,15 @@ object WhatsNewViewMetrics {
 private fun color(rgb: Int?, fallback: Color): Color = rgb?.let { Color(0xFF000000.toInt() or it) } ?: fallback
 
 /**
- * iOS KraigWhatsNew `WhatsNewView`: the host's [title], an optional [header] and [versionBadge]
+ * iOS KraigWhatsNew `WhatsNewView`: the [title] (default: the kit's localized "What's New", [A21]), an optional [header] and [versionBadge]
  * above the rows, then a plain list of the host's [items], in the host's [style]. There is no
  * Done, Cancel, or Close button: the host presents this in its own drag-to-dismiss sheet (grab
  * bar, swipe / scrim / Back), and [topPadding] leaves room under that sheet's grab bar.
  */
 @Composable
 fun WhatsNewView(
-    title: String,
     items: List<WhatsNewItem>,
+    title: String = stringResource(R.string.kraigkit_whatsnew_title),
     modifier: Modifier = Modifier,
     versionBadge: String? = null,
     style: WhatsNewStyle = WhatsNewStyle(),

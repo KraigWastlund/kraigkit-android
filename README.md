@@ -34,6 +34,13 @@ Lost in Spacey Android ports will reuse it. Package / namespace: **`com.ktw.krai
 As of [A02] these are config types and interfaces only; later issues implement them here
 (the app-specific wiring stays in the host app module).
 
+## Strings ([A21])
+
+Kit copy that is not host-branded lives in `src/main/res/values*/strings_kraigkit.xml` (names
+`kraigkit_*`) in English + es, pt-BR, fr, de, it, ja, ko, zh-Hans, zh-Hant, ru, with the iOS
+KraigKit text and translations. `WhatsNewView`'s `title` defaults to `kraigkit_whatsnew_title`.
+Never put a host name in them (`KitStringsTest`); hosts pass their own app name and copy.
+
 ## Wiring it into a host app
 
 ```kotlin

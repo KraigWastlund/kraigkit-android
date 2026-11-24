@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [A21] KraigKit's generic strings (iOS KraigKit 0.3.1 text; translations copied from iOS Localizable.xcstrings, 7e7a9ee).
+     App-agnostic: no host name. Hosts pass their own app name and copy. -->
+<resources>
+    <string name="kraigkit_whatsnew_title">새로운 기능</string>
+    <string name="kraigkit_moreapps_title">더 많은 앱</string>
+    <string name="kraigkit_moreapps_open">열기</string>
+    <string name="kraigkit_moreapps_view">보기</string>
+    <string name="kraigkit_moreapps_none">다른 앱이 없습니다</string>
+    <string name="kraigkit_genre_games">게임</string>
+    <string name="kraigkit_genre_entertainment">엔터테인먼트</string>
+    <string name="kraigkit_genre_health_fitness">건강 및 피트니스</string>
+    <string name="kraigkit_genre_lifestyle">라이프스타일</string>
+    <string name="kraigkit_genre_music">음악</string>
+    <string name="kraigkit_genre_navigation">내비게이션</string>
+    <string name="kraigkit_genre_productivity">생산성</string>
+    <string name="kraigkit_genre_sports">스포츠</string>
+    <string name="kraigkit_genre_travel">여행</string>
+    <string name="kraigkit_genre_utilities">유틸리티</string>
+    <string name="kraigkit_feedback_sent">감사합니다! 피드백을 보냈습니다.</string>
+    <string name="kraigkit_feedback_error_code">오류 코드: %1$s</string>
+</resources>
