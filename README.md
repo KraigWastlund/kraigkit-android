@@ -26,7 +26,7 @@ Lost in Spacey Android ports will reuse it. Package / namespace: **`com.ktw.krai
 | `store` | KraigStoreKit | Play Billing: products, purchase, entitlements, restore, pending |
 | `share` | KraigShare | Share plumbing; the host designs its own cards and copy |
 | `rating` | KraigRating | Play In-App Review gating; thresholds supplied by the host |
-| `whatsnew` | KraigWhatsNew | Show once per `major.minor` version that has notes |
+| `whatsnew` | KraigWhatsNew | `WhatsNew`: show the host's notes once per `major.minor` version that has notes, after an upgrade only (first install / downgrade record the version; `showsOnFirstInstall` opt-in), marked seen when presented on a host-approved safe screen (`presentIfSafe`); `WhatsNewTracker`, `WhatsNewVersion`; stores: `SharedPreferencesWhatsNewStore` (host key), `MemoryWhatsNewStore`, or the host's own `WhatsNewVersionStoring`; `WhatsNewView` (Compose, no buttons; host's sheet chrome) in the host's `WhatsNewStyle` |
 | `moreapps` | KraigMoreApps | Catalog row/sheet; host hides itself; `ct` passed in |
 | `haptics` | (host `HapticPlayer`) | `HapticEngine` + `VibratorHapticEngine`: impact styles, notifications, named timelines rendered as waveforms (`HapticRendering`, documented approximation); honours system touch feedback; host supplies patterns, intensities and its own toggle |
 | `sound` | (host `SoundPlayer`) | `SoundEngine` + `AssetSoundPlayer`: preloaded SoundPool, pool + exclusive voices, rate, missing files reported; host picks files/volumes |

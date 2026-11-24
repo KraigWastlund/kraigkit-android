@@ -12,6 +12,7 @@ import com.ktw.kraigkit.rating.RatingConfig
 import com.ktw.kraigkit.share.ShareConfig
 import com.ktw.kraigkit.store.StoreConfig
 import com.ktw.kraigkit.whatsnew.WhatsNewConfig
+import com.ktw.kraigkit.whatsnew.WhatsNewItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -47,6 +48,7 @@ class KraigKitConfigTest {
         assertNull(config.rating)
         assertNull(config.moreApps)
         assertTrue(config.whatsNew.notesByVersion.isEmpty())
+        assertFalse(config.whatsNew.showsOnFirstInstall)
         assertTrue(config.logging.categories.isEmpty())
     }
 
@@ -76,7 +78,7 @@ class KraigKitConfigTest {
                 minimumDaysBetweenPrompts = 5,
                 oncePerVersion = false,
             ),
-            whatsNew = WhatsNewConfig(notesByVersion = mapOf("2.3" to listOf("Dummy note"))),
+            whatsNew = WhatsNewConfig(notesByVersion = mapOf("2.3" to listOf(WhatsNewItem(id = "dummy", title = "Dummy note")))),
             moreApps = MoreAppsConfig(
                 catalog = listOf(
                     MoreAppsEntry(applicationId = "com.example.dummy", name = "Dummy App"),
@@ -92,7 +94,7 @@ class KraigKitConfigTest {
         assertFalse(config.crashlytics.collectionEnabledByDefault)
         assertEquals(AppCheckProvider.PLAY_INTEGRITY, config.appCheck.provider)
         assertEquals(5, config.rating?.minimumDaysBetweenPrompts)
-        assertEquals(listOf("Dummy note"), config.whatsNew.notesByVersion["2.3"])
+        assertEquals(listOf("Dummy note"), config.whatsNew.notesFor("2.3.4").map { it.title })
         assertEquals("dummy-moreapps", config.moreApps?.campaignToken)
         // The host app hides itself from its own More Apps list.
         assertEquals(
