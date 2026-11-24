@@ -16,6 +16,9 @@ class AppAgnosticSourceTest {
         "boing",
         "GameTuning",
         "BoingPalette",
+        // [A26]: the host's Firebase project and callable are the host's to pass.
+        "boing-ktw",
+        "feedbackToGithub",
     )
 
     @Test
@@ -42,5 +45,16 @@ class AppAgnosticSourceTest {
             .map { it.path }
             .toList()
         assertTrue("Host product ids in :kraigkit tests: $offenders", offenders.isEmpty())
+    }
+
+    @Test
+    fun kitTestsNeverUseTheHostsFirebaseValuesOrContextKeys() {
+        // [A26]: kit feedback tests use a dummy project, region, function and context line.
+        val hostValues = listOf("boing-ktw", "feedbackToGithub", "boing context", "best round", "best shot")
+        val offenders = File("src/test").walkTopDown()
+            .filter { it.isFile && it.name != "AppAgnosticSourceTest.kt" }
+            .flatMap { file -> hostValues.filter { file.readText().contains(it, ignoreCase = true) }.map { "${file.path}: $it" } }
+            .toList()
+        assertTrue("Host values in :kraigkit tests: $offenders", offenders.isEmpty())
     }
 }

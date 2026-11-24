@@ -4,6 +4,8 @@ import com.ktw.kraigkit.appcheck.AppCheckConfig
 import com.ktw.kraigkit.appcheck.AppCheckProvider
 import com.ktw.kraigkit.crashlytics.CrashlyticsConfig
 import com.ktw.kraigkit.feedback.FeedbackConfig
+import com.ktw.kraigkit.feedback.FeedbackRateLimit
+import com.ktw.kraigkit.feedback.FeedbackRateWindow
 import com.ktw.kraigkit.firebase.FirebaseConfig
 import com.ktw.kraigkit.logging.LoggingConfig
 import com.ktw.kraigkit.moreapps.MoreAppsConfig
@@ -63,8 +65,7 @@ class KraigKitConfigTest {
             appCheck = AppCheckConfig(provider = AppCheckProvider.PLAY_INTEGRITY),
             feedback = FeedbackConfig(
                 callableFunctionName = "dummyFeedback",
-                maxSendsPerWindow = 2,
-                rateLimitWindowSeconds = 60,
+                rateLimit = FeedbackRateLimit(minimumIntervalSeconds = 1, windows = listOf(FeedbackRateWindow(2, 60))),
             ),
             store = StoreConfig(
                 nonConsumableProductIds = setOf("dummy.skin.one"),

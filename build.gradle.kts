@@ -40,5 +40,11 @@ dependencies {
     // Billing Library 8+ for new apps and updates from 31 Aug 2026.
     implementation("com.android.billingclient:billing:9.1.0")
 
+    // [A26] KraigAppCheck: Firebase App Check with the Play Integrity provider (release). The debug
+    // provider is the host's debug-only dependency, so it never ships in a release build.
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-appcheck")
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+
     testImplementation("junit:junit:4.13.2")
 }
