@@ -23,7 +23,7 @@ Lost in Spacey Android ports will reuse it. Package / namespace: **`com.ktw.krai
 | `firebase` | KraigFirebase (`FirebaseBootstrap`) | Shared Firebase bootstrap |
 | `appcheck` | KraigAppCheck | Fresh limited-use token per sensitive call; Play Integrity in release, debug provider in debug |
 | `feedback` | KraigFeedback | Form rules, rate limit, context, no mail fallback |
-| `store` | KraigStoreKit | Play Billing: products, purchase, entitlements, restore, pending |
+| `store` | KraigStoreKit | Play Billing: products, purchase, entitlements, restore, pending; `StoreTransactionUpdate` (approvals / revokes), `presentCodeRedemption`; `FakeStoreClient` (in-memory, tests and host debug builds) and `UnavailableStoreClient` (no store: no products, purchases fail, entitlements unknown) [A22]; the real Play client is [A23] |
 | `share` | KraigShare | Share plumbing; the host designs its own cards and copy |
 | `rating` | KraigRating | Play In-App Review gating; thresholds supplied by the host |
 | `whatsnew` | KraigWhatsNew | `WhatsNew`: show the host's notes once per `major.minor` version that has notes, after an upgrade only (first install / downgrade record the version; `showsOnFirstInstall` opt-in), marked seen when presented on a host-approved safe screen (`presentIfSafe`); `WhatsNewTracker`, `WhatsNewVersion`; stores: `SharedPreferencesWhatsNewStore` (host key), `MemoryWhatsNewStore`, or the host's own `WhatsNewVersionStoring`; `WhatsNewView` (Compose, no buttons; host's sheet chrome) in the host's `WhatsNewStyle` |
