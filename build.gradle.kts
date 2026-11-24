@@ -8,7 +8,7 @@ plugins {
 // App-agnostic shared Android code (KraigKit). See kraigkit/README.md.
 android {
     namespace = "com.ktw.kraigkit"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
