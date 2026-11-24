@@ -34,5 +34,9 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.foundation:foundation")
 
+    // [A23] Play Billing (KraigStoreKit stand-in); only PlayBillingGateway touches it. Play requires
+    // Billing Library 8+ for new apps and updates from 31 Aug 2026.
+    implementation("com.android.billingclient:billing:9.1.0")
+
     testImplementation("junit:junit:4.13.2")
 }

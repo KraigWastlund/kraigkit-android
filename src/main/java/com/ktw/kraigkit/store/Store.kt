@@ -75,7 +75,7 @@ interface StoreClient {
 /**
  * The store when there is none: no products (the host shows its placeholder price), every
  * purchase fails, Restore and code redemption can't reach anything, and the entitlements are
- * unknown (so the host's cached ownership stands). Play's real client replaces it.
+ * unknown (so the host's cached ownership stands). [PlayBillingStoreClient] is the real one ([A23]).
  */
 object UnavailableStoreClient : StoreClient {
     override suspend fun loadProducts(): List<StoreProduct> = throw StoreUnavailableException("no store")
