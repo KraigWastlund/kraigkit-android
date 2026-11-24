@@ -28,6 +28,7 @@ Lost in Spacey Android ports will reuse it. Package / namespace: **`com.ktw.krai
 | `rating` | KraigRating | Play In-App Review gating; thresholds supplied by the host |
 | `whatsnew` | KraigWhatsNew | Show once per `major.minor` version that has notes |
 | `moreapps` | KraigMoreApps | Catalog row/sheet; host hides itself; `ct` passed in |
+| `haptics` | (host `HapticPlayer`) | `HapticEngine` + `VibratorHapticEngine`: impact styles, notifications, named timelines rendered as waveforms (`HapticRendering`, documented approximation); honours system touch feedback; host supplies patterns, intensities and its own toggle |
 | `sound` | (host `SoundPlayer`) | `SoundEngine` + `AssetSoundPlayer`: preloaded SoundPool, pool + exclusive voices, rate, missing files reported; host picks files/volumes |
 
 As of [A02] these are config types and interfaces only; later issues implement them here
