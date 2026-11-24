@@ -9,7 +9,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * iOS KraigWhatsNew `WhatsNewTracker` + the host's launch decision (Boing `BoingWhatsNew`, #58 / #69),
+ * iOS KraigWhatsNew `WhatsNewTracker` + the host's launch decision (iOS host issues #58 / #69),
  * with a fake store, fake versions and a fake notes table: nothing here knows any host app.
  */
 class WhatsNewTest {

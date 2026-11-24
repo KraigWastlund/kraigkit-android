@@ -1,0 +1,26 @@
+# Built artifacts
+.gradle/
+build/
+**/build/
+.kotlin/
+.cxx/
+captures/
+*.aar
+*.class
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+
+# sdk.dir for this machine
+local.properties
+
+# Keystores / secrets never belong in the kit
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# No GitHub Actions (minutes used up until 1 Dec 2026; none afterwards unless Kraig asks).
+.github/workflows/
