@@ -51,4 +51,6 @@ dependencies {
     implementation("com.google.android.play:review:2.0.2")
 
     testImplementation("junit:junit:4.13.2")
+    // [A29] the real org.json for JVM tests (android.jar's is a stub); the App Store lookup + cache parse JSON.
+    testImplementation("org.json:json:20240303")
 }

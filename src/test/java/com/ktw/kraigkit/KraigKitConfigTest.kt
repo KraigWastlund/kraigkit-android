@@ -9,7 +9,7 @@ import com.ktw.kraigkit.feedback.FeedbackRateWindow
 import com.ktw.kraigkit.firebase.FirebaseConfig
 import com.ktw.kraigkit.logging.LoggingConfig
 import com.ktw.kraigkit.moreapps.MoreAppsConfig
-import com.ktw.kraigkit.moreapps.MoreAppsEntry
+import com.ktw.kraigkit.moreapps.MoreApp
 import com.ktw.kraigkit.rating.RatingPolicy
 import com.ktw.kraigkit.share.ShareLinkConfig
 import com.ktw.kraigkit.share.StoreFallback
@@ -84,8 +84,8 @@ class KraigKitConfigTest {
             whatsNew = WhatsNewConfig(notesByVersion = mapOf("2.3" to listOf(WhatsNewItem(id = "dummy", title = "Dummy note")))),
             moreApps = MoreAppsConfig(
                 catalog = listOf(
-                    MoreAppsEntry(applicationId = "com.example.dummy", name = "Dummy App"),
-                    MoreAppsEntry(applicationId = "com.example.other", name = "Other App"),
+                    MoreApp(name = "Dummy App", slug = "dummy", applicationId = "com.example.dummy"),
+                    MoreApp(name = "Other App", slug = "other", applicationId = "com.example.other"),
                 ),
                 campaignToken = "dummy-moreapps",
             ),
