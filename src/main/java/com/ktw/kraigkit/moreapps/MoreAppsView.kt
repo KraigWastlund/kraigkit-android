@@ -136,6 +136,8 @@ fun MoreAppsView(
     modifier: Modifier = Modifier,
     style: MoreAppsStyle = MoreAppsStyle(),
     providerToken: String? = null,
+    /** [MoreAppsConfig.allowsAppStoreFallback]: false never opens (or looks up) the App Store. */
+    allowsAppStoreFallback: Boolean = true,
     lookup: MoreAppsLookupLocale = MoreAppsLookupLocale.device,
     loader: MoreAppsMetadataLoader = MoreAppsLoaders.shared(LocalContext.current),
     system: MoreAppsSystem = AndroidMoreAppsSystem(LocalContext.current),
@@ -155,8 +157,8 @@ fun MoreAppsView(
             )
         }
         for (app in apps) {
-            MoreAppsAppRow(app, style, lookup, loader, system) {
-                MoreAppsOpening.target(app, campaignToken, system::isInstalled, providerToken)?.let { target ->
+            MoreAppsAppRow(app, style, allowsAppStoreFallback, lookup, loader, system) {
+                MoreAppsOpening.target(app, campaignToken, system::isInstalled, providerToken, allowsAppStoreFallback)?.let { target ->
                     onOpen(app, target)
                     system.open(target)
                 }
@@ -169,6 +171,7 @@ fun MoreAppsView(
 private fun MoreAppsAppRow(
     app: MoreApp,
     style: MoreAppsStyle,
+    allowsAppStoreFallback: Boolean,
     lookup: MoreAppsLookupLocale,
     loader: MoreAppsMetadataLoader,
     system: MoreAppsSystem,
@@ -176,7 +179,7 @@ private fun MoreAppsAppRow(
 ) {
     val appStoreId = app.appStoreId
     // Live data only for the App Store fallback: Google Play has no public lookup.
-    val looksUp = appStoreId != null && app.applicationId == null
+    val looksUp = allowsAppStoreFallback && appStoreId != null && app.playApplicationId == null
     var live by remember(app.id) { mutableStateOf<MoreAppsLiveMetadata?>(null) }
     var icon by remember(app.id) { mutableStateOf<ImageBitmap?>(null) }
     var placeholder by remember(app.id) { mutableStateOf(false) }
@@ -199,7 +202,7 @@ private fun MoreAppsAppRow(
     val genreId = live?.primaryGenreId?.takeIf { found }
     val localizedGenre = genreId?.let { MoreAppsCopy.genreRes(it) }?.let { stringResource(it) }
     val caption = if (found) MoreAppsDisplay.caption(localizedGenre ?: live?.primaryGenreName, live?.averageUserRating, live?.userRatingCount) else null
-    val action = MoreAppsOpening.action(app, system::isInstalled)
+    val action = MoreAppsOpening.action(app, system::isInstalled, allowsAppStoreFallback)
     val shape = RoundedCornerShape(MoreAppsLayout.rowCornerRadius.dp)
 
     Row(

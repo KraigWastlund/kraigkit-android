@@ -8,7 +8,8 @@ import com.ktw.kraigkit.share.StoreFallback
  * passes every entry, with only the ids and copy it has confirmed.
  *
  * A row opens, in order: the installed app ([applicationId]), its Play listing ([applicationId]),
- * its App Store listing ([appStoreId], the iOS fallback), or nothing (a stub with no button).
+ * its App Store listing ([appStoreId], the iOS fallback, unless the host turns it off with
+ * [MoreAppsConfig.allowsAppStoreFallback]), or nothing (a stub with no button).
  */
 data class MoreApp(
     val name: String,
@@ -54,6 +55,11 @@ data class MoreAppsConfig(
     val excludedApplicationIds: Set<String> = emptySet(),
     /** Store campaign provider token (`pt`); null until the host has one. */
     val providerToken: String? = null,
+    /**
+     * True (default): an entry with no Play id is listed and opens its App Store listing. False: a
+     * Play-only host; entries with no Play id are not listed and no App Store link is ever built.
+     */
+    val allowsAppStoreFallback: Boolean = true,
 ) {
     init {
         require(campaignToken.isNotBlank()) { "campaignToken is required" }
@@ -62,7 +68,14 @@ data class MoreAppsConfig(
     /** Catalog minus the host app and any explicit exclusions, order preserved. */
     fun visibleEntries(hostApplicationId: String): List<MoreApp> =
         MoreAppsCatalog.entries(catalog, hiding = hostApplicationId, excluded = excludedApplicationIds)
+            .filter { allowsAppStoreFallback || it.playApplicationId != null }
+
+    /** Whether the host's More Apps row has anything to open (no row means no empty sheet). */
+    fun hasVisibleEntries(hostApplicationId: String): Boolean = visibleEntries(hostApplicationId).isNotEmpty()
 }
+
+/** The trimmed Play id, or null when there is none (blank counts as none). */
+val MoreApp.playApplicationId: String? get() = applicationId?.trim()?.takeIf { it.isNotEmpty() }
 
 /** iOS `MoreAppsCampaign`: `ct` for a More Apps store view. `alpha` becomes `alpha-moreapps`. */
 object MoreAppsCampaign {
@@ -101,22 +114,25 @@ object MoreAppsOpening {
         campaignToken: String,
         isInstalled: (String) -> Boolean,
         providerToken: String? = null,
+        /** False for a Play-only host ([MoreAppsConfig.allowsAppStoreFallback]): never an App Store link. */
+        allowsAppStoreFallback: Boolean = true,
     ): MoreAppsTarget? {
         val items = buildList {
             providerToken?.trim()?.takeIf { it.isNotEmpty() }?.let { add("pt" to it) }
             add("ct" to campaignToken)
         }
-        val playId = app.applicationId?.trim()?.takeIf { it.isNotEmpty() }
+        val playId = app.playApplicationId
         if (playId != null) {
             if (isInstalled(playId)) return MoreAppsTarget.LaunchApp(playId)
             StoreFallback.playStore(playId).url(items)?.let { return MoreAppsTarget.StoreListing(MoreAppsStore.play, it) }
         }
+        if (!allowsAppStoreFallback) return null
         val appStoreId = app.appStoreId?.let(AppStoreArtworkLookup::numericID) ?: return null
         return StoreFallback.appStore(appStoreId).url(items)?.let { MoreAppsTarget.StoreListing(MoreAppsStore.appStore, it) }
     }
 
-    fun action(app: MoreApp, isInstalled: (String) -> Boolean): MoreAppsAction =
-        when (target(app, "x", isInstalled)) {
+    fun action(app: MoreApp, isInstalled: (String) -> Boolean, allowsAppStoreFallback: Boolean = true): MoreAppsAction =
+        when (target(app, "x", isInstalled, allowsAppStoreFallback = allowsAppStoreFallback)) {
             is MoreAppsTarget.LaunchApp -> MoreAppsAction.open
             is MoreAppsTarget.StoreListing -> MoreAppsAction.view
             null -> MoreAppsAction.none

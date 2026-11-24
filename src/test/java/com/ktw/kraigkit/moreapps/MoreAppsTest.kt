@@ -91,6 +91,34 @@ class MoreAppsTest {
     }
 
     @Test
+    fun appStoreFallbackIsOnByDefault() {
+        val config = MoreAppsConfig(catalog = listOf(alpha, beta), campaignToken = "test-campaign")
+        assertTrue(config.allowsAppStoreFallback)
+        assertTrue(config.hasVisibleEntries(host))
+    }
+
+    @Test
+    fun playOnlyHostListsOnlyEntriesWithAPlayId() {
+        val config = MoreAppsConfig(catalog = listOf(alpha, beta, self), campaignToken = "test-campaign", allowsAppStoreFallback = false)
+        assertEquals(listOf(alpha), config.visibleEntries(host))
+        assertTrue(config.hasVisibleEntries(host))
+        // A blank Play id is no Play id.
+        val blank = alpha.copy(applicationId = " ", bundleIdentifier = "com.example.blank")
+        val none = MoreAppsConfig(catalog = listOf(blank, beta, self), campaignToken = "test-campaign", allowsAppStoreFallback = false)
+        assertEquals(emptyList<MoreApp>(), none.visibleEntries(host))
+        assertFalse(none.hasVisibleEntries(host))
+    }
+
+    @Test
+    fun playOnlyHostNeverGetsAnAppStoreTarget() {
+        assertNull(MoreAppsOpening.target(beta, "test-campaign", isInstalled = { true }, allowsAppStoreFallback = false))
+        assertEquals(MoreAppsAction.none, MoreAppsOpening.action(beta, isInstalled = { true }, allowsAppStoreFallback = false))
+        val both = alpha.copy(appStoreId = "123456")
+        val target = MoreAppsOpening.target(both, "test-campaign", isInstalled = { false }, allowsAppStoreFallback = false) as MoreAppsTarget.StoreListing
+        assertEquals(MoreAppsStore.play, target.store)
+    }
+
+    @Test
     fun entryWithNoStoreIsAStubWithNoTarget() {
         val stub = MoreApp(name = "Stub", slug = "stub")
         assertNull(MoreAppsOpening.target(stub, "test-campaign", isInstalled = { true }))
