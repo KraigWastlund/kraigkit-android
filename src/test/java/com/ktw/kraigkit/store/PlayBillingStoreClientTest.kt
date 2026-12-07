@@ -199,4 +199,124 @@ class PlayBillingStoreClientTest {
             File("src/test").walkTopDown().any { it.isFile && it.name != "PlayBillingStoreClientTest.kt" && it.readText().contains("PlayBillingGateway(") },
         )
     }
+    // MARK: - Subscriptions (`SUBS`), alongside unchanged `INAPP` behavior
+
+    private val premium = "com.example.premium"
+
+    private fun subscriptionConfig() = StoreConfig(
+        nonConsumableProductIds = linkedSetOf(a, b),
+        consumableProductIds = setOf(tip),
+        subscriptionProductIds = setOf(premium),
+    )
+
+    private fun subscriptionClient(): PlayBillingStoreClient {
+        gateway.setSubscriptionProduct(BillingProductDetails(premium, "Premium", "$0.99"))
+        return PlayBillingStoreClient(subscriptionConfig(), gateway, CoroutineScope(Dispatchers.Unconfined), cache).apply {
+            observeTransactions { updates += it }
+        }
+    }
+
+    @Test
+    fun subscriptionIdsAreQueriedAsSubscriptionsAndInAppQueriesStayInApp() = runBlocking {
+        val products = subscriptionClient().loadProducts()
+        assertEquals(listOf(listOf(a, b, tip)), gateway.productQueries)
+        assertEquals(listOf(listOf(premium)), gateway.subscriptionProductQueries)
+        assertEquals(listOf(a, b, tip, premium), products.map { it.productId })
+        assertEquals(listOf("0,99 €", "0,99 €", "1,99 €", "$0.99"), products.map { it.localizedPrice })
+    }
+
+    @Test
+    fun aSubscriptionPurchaseIsAcknowledgedAndOwned() = runBlocking {
+        val client = subscriptionClient()
+        assertEquals(PurchaseResult.Purchased(premium), client.purchase(premium))
+        assertEquals(setOf(premium), client.ownedProductIds)
+        assertEquals(setOf(premium), client.currentEntitlements())
+        assertEquals(listOf(gateway.tokenFor(premium)), gateway.acknowledgedTokens)
+        assertTrue(gateway.consumedTokens.isEmpty())
+        assertTrue(updates.isEmpty())
+    }
+
+    @Test
+    fun aSubscriptionRefundIsSeenOnTheNextSync() = runBlocking {
+        val client = subscriptionClient()
+        client.purchase(premium)
+        gateway.refund(premium)
+        assertEquals(emptySet<String>(), client.currentEntitlements())
+        assertEquals(listOf(StoreTransactionUpdate(premium, isActive = false)), updates)
+    }
+
+    @Test
+    fun pendingSubscriptionThenApprovedIsReportedAsAnActiveUpdate() = runBlocking {
+        val client = subscriptionClient()
+        gateway.nextOutcome = FakeBillingGateway.Outcome.pending
+        assertEquals(PurchaseResult.Pending(premium), client.purchase(premium))
+        assertEquals(setOf(premium), client.pendingProductIds)
+        assertTrue(gateway.acknowledgedTokens.isEmpty())
+        gateway.approvePending(premium)
+        assertEquals(setOf(premium), client.ownedProductIds)
+        assertEquals(listOf(StoreTransactionUpdate(premium, isActive = true)), updates)
+        assertEquals(listOf(gateway.tokenFor(premium)), gateway.acknowledgedTokens)
+    }
+
+    @Test
+    fun cachedSubscriptionEntitlementsShowBeforePlayReplies() {
+        cache.save(setOf(premium))
+        gateway.setSubscriptionProduct(BillingProductDetails(premium, "Premium", "$0.99"))
+        val client = PlayBillingStoreClient(subscriptionConfig(), gateway, CoroutineScope(Dispatchers.Unconfined), cache)
+        assertEquals(setOf(premium), client.ownedProductIds)
+    }
+
+    @Test
+    fun inAppPurchasesStillWorkWhenTheHostAlsoHasSubscriptions() = runBlocking {
+        val client = subscriptionClient()
+        assertEquals(PurchaseResult.Purchased(a), client.purchase(a))
+        assertEquals(setOf(a), client.ownedProductIds)
+        assertEquals(listOf(gateway.tokenFor(a)), gateway.acknowledgedTokens)
+    }
+
+    @Test
+    fun aMissingSubscriptionIsUnavailableAndNeverLaunched() = runBlocking {
+        val client = subscriptionClient()
+        gateway.removeProduct(premium)
+        assertEquals(listOf(a, b, tip), client.loadProducts().map { it.productId })
+        assertEquals(setOf(premium), client.unavailableProductIds)
+        assertTrue(client.purchase(premium) is PurchaseResult.Failed)
+        assertTrue(gateway.launchedPurchases.isEmpty())
+    }
+}
+
+class StoreConfigSubscriptionTest {
+    @Test
+    fun subscriptionIdsJoinAllProductsAndEntitlements() {
+        val config = StoreConfig(
+            nonConsumableProductIds = setOf("com.example.skin"),
+            consumableProductIds = setOf("com.example.tip"),
+            subscriptionProductIds = setOf("com.example.premium"),
+        )
+        assertEquals(setOf("com.example.skin", "com.example.tip", "com.example.premium"), config.allProductIds)
+        assertEquals(setOf("com.example.skin", "com.example.premium"), config.entitlementProductIds)
+    }
+
+    @Test
+    fun inAppOnlyConfigIsUnchanged() {
+        val config = StoreConfig(
+            nonConsumableProductIds = setOf("com.example.skin"),
+            consumableProductIds = setOf("com.example.tip"),
+        )
+        assertEquals(setOf("com.example.skin", "com.example.tip"), config.allProductIds)
+        assertTrue(config.subscriptionProductIds.isEmpty())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun anIdCannotBeBothInAppAndSubscription() {
+        StoreConfig(
+            nonConsumableProductIds = setOf("com.example.dup"),
+            subscriptionProductIds = setOf("com.example.dup"),
+        )
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun aSubscriptionIdCannotBeBlank() {
+        StoreConfig(subscriptionProductIds = setOf(" "))
+    }
 }

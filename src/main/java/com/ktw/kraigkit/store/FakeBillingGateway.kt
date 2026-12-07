@@ -12,7 +12,9 @@ class FakeBillingGateway : BillingGateway {
     enum class Outcome { purchased, pending, canceled, error }
 
     private val products = LinkedHashMap<String, BillingProductDetails>()
+    private val subscriptionProducts = LinkedHashMap<String, BillingProductDetails>()
     private val purchases = LinkedHashMap<String, BillingPurchase>()
+    private val subscriptionTokens = mutableSetOf<String>()
     private var listener: BillingGatewayListener? = null
     private var tokens = 0
 
@@ -33,6 +35,7 @@ class FakeBillingGateway : BillingGateway {
     var redeemsOnOpen: String? = null
 
     val productQueries: MutableList<List<String>> = mutableListOf()
+    val subscriptionProductQueries: MutableList<List<String>> = mutableListOf()
     val launchedPurchases: MutableList<String> = mutableListOf()
     val acknowledgedTokens: MutableList<String> = mutableListOf()
     val consumedTokens: MutableList<String> = mutableListOf()
@@ -41,10 +44,17 @@ class FakeBillingGateway : BillingGateway {
 
     fun setProduct(product: BillingProductDetails) {
         products[product.productId] = product
+        subscriptionProducts -= product.productId
+    }
+
+    fun setSubscriptionProduct(product: BillingProductDetails) {
+        subscriptionProducts[product.productId] = product
+        products -= product.productId
     }
 
     fun removeProduct(productId: String) {
         products -= productId
+        subscriptionProducts -= productId
     }
 
     /** The token of [productId]'s current purchase. */
@@ -52,7 +62,7 @@ class FakeBillingGateway : BillingGateway {
 
     /** [productId] is owned already (another device, an earlier install). */
     fun ownOutsideTheApp(productId: String, acknowledged: Boolean = true) {
-        add(productId, BillingPurchaseState.purchased, acknowledged)
+        add(productId, BillingPurchaseState.purchased, acknowledged, subscription = productId in subscriptionProducts)
     }
 
     /** The pending purchase of [productId] completes; Play tells a running app through the listener. */
@@ -84,20 +94,32 @@ class FakeBillingGateway : BillingGateway {
         return BillingQuery(BillingResult.ok, productIds.mapNotNull { products[it] })
     }
 
+    override suspend fun querySubscriptionProducts(productIds: List<String>): BillingQuery<BillingProductDetails> {
+        subscriptionProductQueries += productIds
+        if (!productQueryResult.isOk) return BillingQuery(productQueryResult, emptyList())
+        return BillingQuery(BillingResult.ok, productIds.mapNotNull { subscriptionProducts[it] })
+    }
+
     override suspend fun queryPurchases(): BillingQuery<BillingPurchase> {
         if (!purchaseQueryResult.isOk) return BillingQuery(purchaseQueryResult, emptyList())
-        return BillingQuery(BillingResult.ok, purchases.values.toList())
+        return BillingQuery(BillingResult.ok, purchases.values.filter { it.purchaseToken !in subscriptionTokens })
+    }
+
+    override suspend fun querySubscriptionPurchases(): BillingQuery<BillingPurchase> {
+        if (!purchaseQueryResult.isOk) return BillingQuery(purchaseQueryResult, emptyList())
+        return BillingQuery(BillingResult.ok, purchases.values.filter { it.purchaseToken in subscriptionTokens })
     }
 
     override fun launchPurchase(productId: String): BillingResult {
         launchedPurchases += productId
         if (!launchResult.isOk) return launchResult
-        if (productId !in products) return BillingResult(BillingCode.itemUnavailable, "not in Play")
+        if (productId !in products && productId !in subscriptionProducts) return BillingResult(BillingCode.itemUnavailable, "not in Play")
         val outcome = nextOutcome
         nextOutcome = Outcome.purchased
+        val subscription = productId in subscriptionProducts
         when (outcome) {
-            Outcome.purchased -> listener?.purchasesUpdated(BillingResult.ok, listOf(add(productId, BillingPurchaseState.purchased, false)))
-            Outcome.pending -> listener?.purchasesUpdated(BillingResult.ok, listOf(add(productId, BillingPurchaseState.pending, false)))
+            Outcome.purchased -> listener?.purchasesUpdated(BillingResult.ok, listOf(add(productId, BillingPurchaseState.purchased, false, subscription)))
+            Outcome.pending -> listener?.purchasesUpdated(BillingResult.ok, listOf(add(productId, BillingPurchaseState.pending, false, subscription)))
             Outcome.canceled -> listener?.purchasesUpdated(BillingResult(BillingCode.userCanceled), emptyList())
             Outcome.error -> listener?.purchasesUpdated(BillingResult(BillingCode.error, "fake error"), emptyList())
         }
@@ -126,11 +148,20 @@ class FakeBillingGateway : BillingGateway {
         return true
     }
 
-    private fun add(productId: String, state: BillingPurchaseState, acknowledged: Boolean): BillingPurchase {
-        tokenFor(productId)?.let { purchases -= it }
+    private fun add(
+        productId: String,
+        state: BillingPurchaseState,
+        acknowledged: Boolean,
+        subscription: Boolean = productId in subscriptionProducts,
+    ): BillingPurchase {
+        tokenFor(productId)?.let { token ->
+            purchases -= token
+            subscriptionTokens -= token
+        }
         tokens += 1
         val purchase = BillingPurchase(listOf(productId), state, "token-$tokens", acknowledged)
         purchases[purchase.purchaseToken] = purchase
+        if (subscription) subscriptionTokens += purchase.purchaseToken
         return purchase
     }
 }

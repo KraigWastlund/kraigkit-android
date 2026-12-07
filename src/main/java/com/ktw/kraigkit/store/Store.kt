@@ -9,14 +9,26 @@ data class StoreConfig(
     val nonConsumableProductIds: Set<String> = emptySet(),
     /** Repeatable purchases (e.g. tips). */
     val consumableProductIds: Set<String> = emptySet(),
+    /**
+     * Auto-renewing Play subscriptions (`SUBS`). Ids and types always come from the host;
+     * this set is empty by default.
+     */
+    val subscriptionProductIds: Set<String> = emptySet(),
 ) {
     init {
         val overlap = nonConsumableProductIds intersect consumableProductIds
         require(overlap.isEmpty()) { "Product ids cannot be both consumable and non-consumable: $overlap" }
-        require((nonConsumableProductIds + consumableProductIds).none { it.isBlank() }) { "Blank product id" }
+        val inAppAndSub = (nonConsumableProductIds + consumableProductIds) intersect subscriptionProductIds
+        require(inAppAndSub.isEmpty()) { "Product ids cannot be both in-app and subscription: $inAppAndSub" }
+        require(allProductIds.none { it.isBlank() }) { "Blank product id" }
     }
 
-    val allProductIds: Set<String> get() = nonConsumableProductIds + consumableProductIds
+    val allProductIds: Set<String>
+        get() = nonConsumableProductIds + consumableProductIds + subscriptionProductIds
+
+    /** One-time unlocks and subscriptions: owned while Play says they are active. */
+    val entitlementProductIds: Set<String>
+        get() = nonConsumableProductIds + subscriptionProductIds
 }
 
 /** A loaded product. [localizedPrice] is the store's formatted price; never hardcode amounts. */
