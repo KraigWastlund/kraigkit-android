@@ -92,11 +92,20 @@ class PlayBillingGateway(
         }
     }
 
-    override suspend fun queryProducts(productIds: List<String>): BillingQuery<BillingProductDetails> {
+    override suspend fun queryProducts(productIds: List<String>): BillingQuery<BillingProductDetails> =
+        queryProductDetails(productIds, BillingClient.ProductType.INAPP)
+
+    override suspend fun querySubscriptionProducts(productIds: List<String>): BillingQuery<BillingProductDetails> =
+        queryProductDetails(productIds, BillingClient.ProductType.SUBS)
+
+    private suspend fun queryProductDetails(
+        productIds: List<String>,
+        productType: String,
+    ): BillingQuery<BillingProductDetails> {
         val params = QueryProductDetailsParams.newBuilder()
             .setProductList(
                 productIds.map {
-                    QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(BillingClient.ProductType.INAPP).build()
+                    QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(productType).build()
                 },
             )
             .build()
@@ -107,7 +116,7 @@ class PlayBillingGateway(
                 val unfetched = query.unfetchedProductList.map { it.productId }
                 if (unfetched.isNotEmpty()) log("billing: Play has no product for ${unfetched.joinToString(",")}")
                 val items = found.mapNotNull { product ->
-                    val price = product.oneTimePurchaseOfferDetails?.formattedPrice ?: return@mapNotNull null
+                    val price = product.displayedPrice() ?: return@mapNotNull null
                     BillingProductDetails(product.productId, product.name, price)
                 }
                 if (continuation.isActive) continuation.resume(BillingQuery(result.kit(), items))
@@ -115,8 +124,14 @@ class PlayBillingGateway(
         }
     }
 
-    override suspend fun queryPurchases(): BillingQuery<BillingPurchase> {
-        val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
+    override suspend fun queryPurchases(): BillingQuery<BillingPurchase> =
+        queryPurchases(BillingClient.ProductType.INAPP)
+
+    override suspend fun querySubscriptionPurchases(): BillingQuery<BillingPurchase> =
+        queryPurchases(BillingClient.ProductType.SUBS)
+
+    private suspend fun queryPurchases(productType: String): BillingQuery<BillingPurchase> {
+        val params = QueryPurchasesParams.newBuilder().setProductType(productType).build()
         return suspendCancellableCoroutine { continuation ->
             billingClient().queryPurchasesAsync(params) { result, purchases ->
                 if (continuation.isActive) continuation.resume(BillingQuery(result.kit(), purchases.map { it.kit() }))
@@ -129,7 +144,10 @@ class PlayBillingGateway(
         val product = details[productId] ?: return BillingResult(BillingCode.itemUnavailable, "no product details for $productId")
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product)
         // Billing 8+: a one-time product can have several purchase options; buy the default one (the price shown).
-        product.oneTimePurchaseOfferDetails?.offerToken?.let { productParams.setOfferToken(it) }
+        // Subscriptions require the offer token of the offer whose price was shown.
+        val offerToken = product.oneTimePurchaseOfferDetails?.offerToken
+            ?: product.defaultSubscriptionOfferToken()
+        offerToken?.let { productParams.setOfferToken(it) }
         val params = BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(productParams.build())).build()
         return billingClient().launchBillingFlow(activity, params).kit()
     }
@@ -167,6 +185,18 @@ class PlayBillingGateway(
         const val PLAY_STORE_PACKAGE = "com.android.vending"
     }
 }
+
+
+private fun ProductDetails.displayedPrice(): String? {
+    oneTimePurchaseOfferDetails?.formattedPrice?.let { return it }
+    return defaultSubscriptionOffer()?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
+}
+
+/** The default (first) subscription offer; its token and price are what the sheet and the store show. */
+private fun ProductDetails.defaultSubscriptionOffer(): ProductDetails.SubscriptionOfferDetails? =
+    subscriptionOfferDetails?.firstOrNull()
+
+private fun ProductDetails.defaultSubscriptionOfferToken(): String? = defaultSubscriptionOffer()?.offerToken
 
 private fun PlayBillingResult.kit(): BillingResult = BillingResult(
     when (responseCode) {

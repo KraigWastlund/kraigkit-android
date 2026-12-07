@@ -7,8 +7,9 @@ import kotlinx.coroutines.launch
 /**
  * [A23] Play Billing, the KraigStoreKit stand-in. The logic ([PlayBillingStoreClient]) talks to
  * Play only through a [BillingGateway]: [PlayBillingGateway] wraps the real `BillingClient` in
- * apps; [FakeBillingGateway] plays Play in unit tests. Product ids and types (one-time vs
- * consumable) always come from the host's [StoreConfig]; prices are Play's formatted strings.
+ * apps; [FakeBillingGateway] plays Play in unit tests. Product ids and types (one-time,
+ * consumable, or subscription) always come from the host's [StoreConfig]; prices are Play's
+ * formatted strings.
  */
 
 /** Play's `BillingResponseCode`, folded to what the store logic acts on. */
@@ -54,16 +55,24 @@ interface BillingGatewayListener {
     fun returnedToForeground()
 }
 
-/** The thin layer over Play's `BillingClient` (all in-app products; Play has one type for both kinds). */
+/** The thin layer over Play's `BillingClient`. In-app (`INAPP`) and subscription (`SUBS`) queries are separate. */
 interface BillingGateway {
     fun setListener(listener: BillingGatewayListener)
 
     /** Connects if needed; ok when connected. */
     suspend fun connect(): BillingResult
 
+    /** Play `INAPP` products (one-time unlocks and consumables). */
     suspend fun queryProducts(productIds: List<String>): BillingQuery<BillingProductDetails>
 
+    /** Play `SUBS` products. */
+    suspend fun querySubscriptionProducts(productIds: List<String>): BillingQuery<BillingProductDetails>
+
+    /** Owned and pending Play `INAPP` purchases. */
     suspend fun queryPurchases(): BillingQuery<BillingPurchase>
+
+    /** Owned and pending Play `SUBS` purchases. */
+    suspend fun querySubscriptionPurchases(): BillingQuery<BillingPurchase>
 
     /** Opens Play's purchase sheet for a product from the last [queryProducts]; the outcome arrives at the listener. */
     fun launchPurchase(productId: String): BillingResult
@@ -118,7 +127,7 @@ class PlayBillingStoreClient(
     private val log: (String) -> Unit = {},
 ) : StoreClient, BillingGatewayListener {
     private val ordered: List<String> = config.allProductIds.toList()
-    private var owned: Set<String> = cache.load().filter { it in config.nonConsumableProductIds }.toSet()
+    private var owned: Set<String> = cache.load().filter { it in config.entitlementProductIds }.toSet()
     private var pending: Set<String> = emptySet()
     private var details: Map<String, BillingProductDetails> = emptyMap()
     private var listener: (suspend (StoreTransactionUpdate) -> Unit)? = null
@@ -143,9 +152,22 @@ class PlayBillingStoreClient(
 
     override suspend fun loadProducts(): List<StoreProduct> {
         connectOrThrow()
-        val query = gateway.queryProducts(ordered)
-        if (!query.result.isOk) throw StoreUnavailableException("product query failed: ${query.result.code} ${query.result.message}")
-        details = query.items.filter { it.productId in config.allProductIds }.associateBy { it.productId }
+        val inAppIds = ordered.filter { it !in config.subscriptionProductIds }
+        val subscriptionIds = ordered.filter { it in config.subscriptionProductIds }
+        val inApp = if (inAppIds.isEmpty()) {
+            BillingQuery(BillingResult.ok, emptyList())
+        } else {
+            gateway.queryProducts(inAppIds)
+        }
+        if (!inApp.result.isOk) throw StoreUnavailableException("product query failed: ${inApp.result.code} ${inApp.result.message}")
+        val subscriptions = if (subscriptionIds.isEmpty()) {
+            BillingQuery(BillingResult.ok, emptyList())
+        } else {
+            gateway.querySubscriptionProducts(subscriptionIds)
+        }
+        if (!subscriptions.result.isOk) throw StoreUnavailableException("subscription query failed: ${subscriptions.result.code} ${subscriptions.result.message}")
+        val queryItems = inApp.items + subscriptions.items
+        details = queryItems.filter { it.productId in config.allProductIds }.associateBy { it.productId }
         unavailableProductIds = config.allProductIds - details.keys
         if (unavailableProductIds.isNotEmpty()) log("billing: products unavailable in Play: ${unavailableProductIds.sorted().joinToString(",")}")
         return ordered.mapNotNull { details[it] }.map { StoreProduct(it.productId, it.title, it.formattedPrice) }
@@ -237,8 +259,8 @@ class PlayBillingStoreClient(
         when (purchase.state) {
             BillingPurchaseState.purchased -> {
                 finish(purchase)
-                val newlyOwned = ids.filter { it in config.nonConsumableProductIds && it !in owned }
-                setOwned(owned + ids.filter { it in config.nonConsumableProductIds })
+                val newlyOwned = ids.filter { it in config.entitlementProductIds && it !in owned }
+                setOwned(owned + ids.filter { it in config.entitlementProductIds })
                 pending = pending - ids.toSet()
                 if (waitedFor != null) {
                     waitedFor.second.complete(PurchaseResult.Purchased(waitedFor.first))
@@ -257,8 +279,15 @@ class PlayBillingStoreClient(
     /** Re-reads Play's purchases: owned and pending follow, stragglers are finished, changes reported. */
     private suspend fun sync() {
         connectOrThrow()
-        val query = gateway.queryPurchases()
-        if (!query.result.isOk) throw StoreUnavailableException("purchase query failed: ${query.result.code} ${query.result.message}")
+        val inApp = gateway.queryPurchases()
+        if (!inApp.result.isOk) throw StoreUnavailableException("purchase query failed: ${inApp.result.code} ${inApp.result.message}")
+        val subscriptions = if (config.subscriptionProductIds.isEmpty()) {
+            BillingQuery(BillingResult.ok, emptyList())
+        } else {
+            gateway.querySubscriptionPurchases()
+        }
+        if (!subscriptions.result.isOk) throw StoreUnavailableException("subscription query failed: ${subscriptions.result.code} ${subscriptions.result.message}")
+        val query = BillingQuery(BillingResult.ok, inApp.items + subscriptions.items)
         val nowOwned = mutableSetOf<String>()
         val nowPending = mutableSetOf<String>()
         val completedConsumables = mutableListOf<String>()
@@ -267,7 +296,7 @@ class PlayBillingStoreClient(
             when (purchase.state) {
                 BillingPurchaseState.purchased -> {
                     if (finish(purchase)) completedConsumables += ids.filter { it in config.consumableProductIds }
-                    nowOwned += ids.filter { it in config.nonConsumableProductIds }
+                    nowOwned += ids.filter { it in config.entitlementProductIds }
                 }
                 BillingPurchaseState.pending -> nowPending += ids
                 BillingPurchaseState.unspecified -> Unit
